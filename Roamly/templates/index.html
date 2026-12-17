@@ -11,53 +11,207 @@
 <body>
 
     <header>
-        <h1>Roamly</h1>
+        <h1>✈️ Roamly</h1>
         <p>Your Journey, Your Way.</p>
     </header>
 
-    <main class="chat-container">
+    <main class="planner-container">
 
-        <div class="welcome">
-            <h2>Where would you like to go?</h2>
-            <p>Let's plan your next adventure together!</p>
-        </div>
+        <section class="welcome">
+            <h2>Welcome to Roamly! 🌍</h2>
+            <p>Let's plan your next adventure together.</p>
+            <p>Tell us about your dream trip, and we'll create a personalised travel plan for you.</p>
+        </section>
 
-        <div class="chat-box" id="chat-box">
-            <div class="bot-message">
-                Hi! Welcome to Roamly.
-                Tell me your budget, starting location
-                and travel interests. I'll help you plan!
+        <section class="trip-form-section">
+
+            <h2>Plan Your Trip</h2>
+            <p>First, tell us a little about your journey.</p>
+
+            <form id="trip-form">
+
+                <label for="destination">Where would you like to go?</label>
+                <input type="text" id="destination" name="destination"
+                    placeholder="Example: Goa, Manali, Kerala..." required>
+
+                <label for="starting-point">Where are you travelling from?</label>
+                <input type="text" id="starting-point" name="starting_point"
+                    placeholder="Example: Hyderabad, Vijayawada..." required>
+
+                <div class="form-row">
+                    <div>
+                        <label for="travel-date">Travel start date</label>
+                        <input type="date" id="travel-date" name="travel_date" required>
+                    </div>
+
+                    <div>
+                        <label for="duration">Number of days</label>
+                        <input type="number" id="duration" name="duration"
+                            min="1" max="30" placeholder="Example: 4" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label for="travellers">Number of travellers</label>
+                        <input type="number" id="travellers" name="travellers"
+                            min="1" max="50" value="1" required>
+                    </div>
+
+                    <div>
+                        <label for="budget">Total budget (₹)</label>
+                        <input type="number" id="budget" name="budget"
+                            min="1" placeholder="Example: 15000" required>
+                    </div>
+                </div>
+
+                <label>What do you enjoy?</label>
+                <div class="interest-options">
+                    <label><input type="checkbox" name="interests" value="Nature"> Nature</label>
+                    <label><input type="checkbox" name="interests" value="Beaches"> Beaches</label>
+                    <label><input type="checkbox" name="interests" value="Adventure"> Adventure</label>
+                    <label><input type="checkbox" name="interests" value="Temples"> Temples</label>
+                    <label><input type="checkbox" name="interests" value="History"> History</label>
+                    <label><input type="checkbox" name="interests" value="Shopping"> Shopping</label>
+                    <label><input type="checkbox" name="interests" value="Food"> Food</label>
+                </div>
+
+                <label for="transport">Preferred transport</label>
+                <select id="transport" name="transport" required>
+                    <option value="">Select transport</option>
+                    <option value="Train">Train</option>
+                    <option value="Bus">Bus</option>
+                    <option value="Flight">Flight</option>
+                    <option value="Car">Car</option>
+                    <option value="Bike">Bike</option>
+                    <option value="No preference">No preference</option>
+                </select>
+
+                <label for="stay">Accommodation preference</label>
+                <select id="stay" name="stay" required>
+                    <option value="">Select accommodation</option>
+                    <option value="Budget">Budget stay</option>
+                    <option value="Standard">Standard hotel</option>
+                    <option value="Luxury">Luxury stay</option>
+                    <option value="No preference">No preference</option>
+                </select>
+
+                <label for="food">Food preference</label>
+                <select id="food" name="food" required>
+                    <option value="">Select food preference</option>
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Non-vegetarian">Non-vegetarian</option>
+                    <option value="Both">Both</option>
+                </select>
+
+                <button type="submit" id="plan-btn">Plan My Trip ✈️</button>
+
+            </form>
+
+            <p id="status-message"></p>
+
+        </section>
+
+        <section id="results-section" class="results-section" hidden>
+            <h2>Your Personalised Travel Plan</h2>
+            <div id="travel-results"></div>
+        </section>
+
+        <section id="chat-section" class="chat-section" hidden>
+            <h2>Ask Roamly 💬</h2>
+            <p>Have questions or want to change your travel plan?</p>
+
+            <div id="chat-box" class="chat-box">
+                <div class="bot-message">
+                    Hello! I'm Roamly. Ask me anything about your trip!
+                </div>
             </div>
-        </div>
 
-        <div class="chat-input">
-            <input
-                type="text"
-                id="user-input"
-                placeholder="Ask me about your next trip..."
-            >
-            <button type="button" id="send-btn">Send</button>
-        </div>
+            <div class="chat-input">
+                <input type="text" id="user-input"
+                    placeholder="Ask something about your trip...">
+                <button type="button" id="send-btn">Send</button>
+            </div>
+        </section>
 
     </main>
 
     <script>
-        const input = document.getElementById("user-input");
-        const button = document.getElementById("send-btn");
+        const tripForm = document.getElementById("trip-form");
+        const statusMessage = document.getElementById("status-message");
+        const planButton = document.getElementById("plan-btn");
+
+        tripForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const formData = new FormData(tripForm);
+
+            const tripDetails = {
+                destination: formData.get("destination"),
+                starting_point: formData.get("starting_point"),
+                travel_date: formData.get("travel_date"),
+                duration: formData.get("duration"),
+                travellers: formData.get("travellers"),
+                budget: formData.get("budget"),
+                interests: formData.getAll("interests"),
+                transport: formData.get("transport"),
+                stay: formData.get("stay"),
+                food: formData.get("food")
+            };
+
+            planButton.disabled = true;
+            planButton.textContent = "Creating your travel plan...";
+            statusMessage.textContent = "Please wait! Roamly is planning your journey.";
+
+            try {
+                const response = await fetch("/plan", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(tripDetails)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Unable to create your plan.");
+                }
+
+                document.getElementById("results-section").hidden = false;
+                document.getElementById("chat-section").hidden = false;
+
+                document.getElementById("travel-results").textContent = data.plan;
+
+                statusMessage.textContent = "Your travel plan is ready!";
+                document.getElementById("results-section").scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            } catch (error) {
+                statusMessage.textContent =
+                    error.message + " Please try again.";
+            } finally {
+                planButton.disabled = false;
+                planButton.textContent = "Plan My Trip ✈️";
+            }
+        });
+
+        const sendButton = document.getElementById("send-btn");
+        const userInput = document.getElementById("user-input");
         const chatBox = document.getElementById("chat-box");
 
         async function sendMessage() {
+            const message = userInput.value.trim();
 
-            const message = input.value.trim();
-
-            if (message === "") return;
+            if (!message) return;
 
             const userDiv = document.createElement("div");
             userDiv.className = "user-message";
             userDiv.textContent = message;
             chatBox.appendChild(userDiv);
 
-            input.value = "";
+            userInput.value = "";
 
             try {
                 const response = await fetch("/chat", {
@@ -78,13 +232,13 @@
                 chatBox.scrollTop = chatBox.scrollHeight;
 
             } catch (error) {
-                alert("Something went wrong. Please try again.");
+                statusMessage.textContent = "Chat error. Please try again.";
             }
         }
 
-        button.addEventListener("click", sendMessage);
+        sendButton.addEventListener("click", sendMessage);
 
-        input.addEventListener("keydown", function(event) {
+        userInput.addEventListener("keydown", function(event) {
             if (event.key === "Enter") {
                 sendMessage();
             }
